@@ -3,6 +3,12 @@ import os
 import gc
 from threading import Lock
 
+# Limit CPU thread oversubscription on small containers (HF/demo VMs).
+os.environ.setdefault("OMP_NUM_THREADS", "2")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
+os.environ.setdefault("MKL_NUM_THREADS", "2")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "2")
+
 import numpy as np
 from fastapi import FastAPI, File, UploadFile
 from PIL import Image
@@ -13,7 +19,8 @@ app = FastAPI(title="OCR Service (PaddleOCR ONNX)")
 
 _engine = RapidOCR()
 _engine_lock = Lock()
-MAX_IMAGE_SIDE = int(os.getenv("OCR_MAX_IMAGE_SIDE", "1800"))
+# Smaller images OCR much faster on CPU with little accuracy loss for invoices.
+MAX_IMAGE_SIDE = int(os.getenv("OCR_MAX_IMAGE_SIDE", "1600"))
 
 
 @app.get("/health")
@@ -130,6 +137,5 @@ async def ocr_image(file: UploadFile = File(...)):
         "text": text,
         "confidence": round(avg_conf, 2),
         "lineCount": len(lines),
-        "lines": lines,
         "engine": "rapidocr-paddleonnx",
     }

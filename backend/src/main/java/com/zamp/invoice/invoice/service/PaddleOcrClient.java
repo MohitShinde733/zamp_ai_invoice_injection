@@ -37,7 +37,7 @@ public class PaddleOcrClient {
         byte[] body = multipart(boundary, "file", "page.png", "image/png", pngBytes);
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl.replaceAll("/$", "") + "/ocr"))
-                .timeout(Duration.ofSeconds(60))
+                .timeout(Duration.ofSeconds(45))
                 .header("Content-Type", "multipart/form-data; boundary=" + boundary)
                 .POST(HttpRequest.BodyPublishers.ofByteArray(body))
                 .build();

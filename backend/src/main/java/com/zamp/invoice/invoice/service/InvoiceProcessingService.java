@@ -306,10 +306,12 @@ public class InvoiceProcessingService {
                         StringBuilder ocr = new StringBuilder();
                         double confSum = 0; int confCount = 0;
                         for (int i = 0; i < pages; i++) {
-                            // Keep the page image within the OCR service's free-tier memory budget.
-                            BufferedImage rendered = renderer.renderImageWithDPI(i, 180);
-                            pageImages.add(toGrayscale(rendered)); // keep original render for re-read
-                            byte[] png = imageToPngBytes(rendered);
+                            // Lower DPI + grayscale + capped size keeps OCR fast on CPU-bound services.
+                            BufferedImage rendered = renderer.renderImageWithDPI(i, 150);
+                            BufferedImage gray = toGrayscale(rendered);
+                            BufferedImage ocrImage = capImageSize(gray, 1600);
+                            pageImages.add(ocrImage); // keep image for GSTIN re-read/crops
+                            byte[] png = imageToPngBytes(ocrImage);
                             PaddleOcrClient.OcrResponse resp = paddleOcrClient.ocrPng(png);
                             String pageText = resp.text() == null ? "" : resp.text();
                             ocr.append(pageText).append("\n");
@@ -1078,6 +1080,15 @@ public class InvoiceProcessingService {
         g2.drawImage(src, 0, 0, w, h, null);
         g2.dispose();
         return out;
+    }
+
+    private BufferedImage capImageSize(BufferedImage src, int maxSide) {
+        int w = src.getWidth();
+        int h = src.getHeight();
+        int longest = Math.max(w, h);
+        if (longest <= maxSide || maxSide <= 0) return src;
+        double factor = (double) maxSide / (double) longest;
+        return scaleImage(src, factor);
     }
 
     @SuppressWarnings("unchecked")

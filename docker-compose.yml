@@ -19,6 +19,11 @@ services:
     environment:
       OCR_LANG: ${OCR_LANG:-en}
       OCR_USE_ANGLE_CLS: "true"
+      OCR_MAX_IMAGE_SIDE: ${OCR_MAX_IMAGE_SIDE:-1600}
+      OMP_NUM_THREADS: ${OMP_NUM_THREADS:-2}
+      OPENBLAS_NUM_THREADS: ${OPENBLAS_NUM_THREADS:-2}
+      MKL_NUM_THREADS: ${MKL_NUM_THREADS:-2}
+      NUMEXPR_NUM_THREADS: ${NUMEXPR_NUM_THREADS:-2}
     ports:
       - "8001:8001"
     healthcheck:

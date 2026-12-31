@@ -43,6 +43,11 @@ fi
 psql -h 127.0.0.1 -p 5432 -U "$PGUSER" -d "$POSTGRES_DB" -c "CREATE EXTENSION IF NOT EXISTS vector;" >/dev/null 2>&1 || true
 
 echo "[hf] Starting OCR service on 8001..."
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-2}"
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-2}"
+export MKL_NUM_THREADS="${MKL_NUM_THREADS:-2}"
+export NUMEXPR_NUM_THREADS="${NUMEXPR_NUM_THREADS:-2}"
+export OCR_MAX_IMAGE_SIDE="${OCR_MAX_IMAGE_SIDE:-1600}"
 cd /home/user/app/ocr-service
 python3 -m uvicorn app:app --host 127.0.0.1 --port 8001 >/tmp/ocr.log 2>&1 &
 OCR_PID=$!
