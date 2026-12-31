@@ -19,6 +19,9 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -41,6 +44,8 @@ import java.util.*;
 
 @Service
 public class InvoiceProcessingService {
+    private static final Logger log = LoggerFactory.getLogger(InvoiceProcessingService.class);
+
     private final StorageService storageService;
     private final InvoiceFileRepository fileRepo;
     private final InvoiceRunRepository runRepo;
@@ -94,6 +99,7 @@ public class InvoiceProcessingService {
         if (file == null || file.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "PDF file is required");
         String name = Optional.ofNullable(file.getOriginalFilename()).orElse("invoice.pdf").toLowerCase();
         if (!name.endsWith(".pdf")) throw new ApiException(HttpStatus.BAD_REQUEST, "Only PDF files are supported");
+        log.info("Invoice upload received: fileName={}, sizeBytes={}, uploadedByUserId={}", name, file.getSize(), user.getId());
 
         try {
             byte[] bytes = file.getBytes();
@@ -118,13 +124,20 @@ public class InvoiceProcessingService {
                     .startedAt(OffsetDateTime.now())
                     .build());
 
-            processRun(run, invoiceFile, bytes);
-            InvoiceRun finalRun = runRepo.findById(run.getId()).orElse(run);
-            return Map.of("runId", finalRun.getId(), "status", finalRun.getRunStatus(), "outcome", finalRun.getFinalOutcome());
+            MDC.put("runId", run.getId().toString());
+            try {
+                log.info("Invoice processing started for runId={}, file={}", run.getId(), invoiceFile.getOriginalFileName());
+                processRun(run, invoiceFile, bytes);
+                InvoiceRun finalRun = runRepo.findById(run.getId()).orElse(run);
+                log.info("Invoice processing completed for runId={}, outcome={}", finalRun.getId(), finalRun.getFinalOutcome());
+                return Map.of("runId", finalRun.getId(), "status", finalRun.getRunStatus(), "outcome", finalRun.getFinalOutcome());
+            } finally {
+                MDC.remove("runId");
+            }
         } catch (ApiException e) {
             throw e;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Unexpected error during invoice upload/process", e);
             String msg = e.getClass().getName() + ": " + e.getMessage();
             if (e.getCause() != null) msg += " | cause: " + e.getCause();
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to process invoice: " + msg);
@@ -135,6 +148,7 @@ public class InvoiceProcessingService {
         List<CheckResult> checks = new ArrayList<>();
         int stageOrder = 1;
         try {
+            log.info("Run processing started: runId={}, invoiceFileId={}", run.getId(), file.getId());
             logStage(run.getId(), stageOrder++, "INTAKE", "PASSED", "PDF received and stored", Map.of("fileName", file.getOriginalFileName(), "sha256", file.getFileSha256()));
 
             // Stage 1: extract text / OCR
@@ -172,7 +186,10 @@ public class InvoiceProcessingService {
             }
 
             // Stage 2: structured extraction via Spring AI
+            log.info("Text extraction completed: runId={}, mode={}, confidence={}, textLength={}",
+                    run.getId(), extraction.mode(), extraction.confidence(), extraction.text() == null ? 0 : extraction.text().length());
             if (extraction.text() == null || extraction.text().trim().length() < 20) {
+                log.warn("Skipping AI extraction because extracted text is empty/unreadable: runId={}", run.getId());
                 logStage(run.getId(), stageOrder++, "AI_EXTRACTION", "SKIPPED", "Skipped AI extraction because extracted text is empty/unreadable", Map.of());
                 checks.add(CheckResult.builder().category("DOCUMENT").checkCode("NO_EXTRACTABLE_TEXT")
                         .result("FAIL").failureOutcome("HOLD").confidence(BigDecimal.ZERO)
@@ -239,6 +256,7 @@ public class InvoiceProcessingService {
             runRepo.save(run);
             logStage(run.getId(), stageOrder++, "DECISION", "PASSED", "Decision generated: " + outcome.name(), Map.of("outcome", outcome.name(), "decisiveReason", decisive));
         } catch (Exception e) {
+            log.error("Invoice processing failed for runId={}", run.getId(), e);
             run.setRunStatus("FAILED");
             run.setErrorMessage(e.getMessage());
             run.setCompletedAt(OffsetDateTime.now());
@@ -884,12 +902,15 @@ public class InvoiceProcessingService {
                 TEXT:
                 """ + text;
         try {
+            log.info("Invoice AI request prompt: {}", prompt);
             String response = chatClient.prompt().user(prompt).call().content();
+            log.info("Invoice AI response: {}", response);
             String json = extractJson(response);
             Map<String, Object> map = objectMapper.readValue(json, new TypeReference<>() {});
             logStage(runId, stageOrder, "AI_EXTRACTION", "PASSED", "Structured extraction completed", Map.of("documentType", String.valueOf(map.get("documentType"))));
             return map;
         } catch (Exception e) {
+            log.warn("Invoice AI extraction failed, using fallback parser. runId={}", runId, e);
             logStage(runId, stageOrder, "AI_EXTRACTION", "WARN", "AI extraction failed, using fallback parser: " + e.getMessage(), Map.of());
             checks.add(CheckResult.builder().category("DOCUMENT").checkCode("AI_EXTRACTION_FALLBACK")
                     .result("WARN").failureOutcome("REVIEW").confidence(BigDecimal.valueOf(50))
