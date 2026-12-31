@@ -217,8 +217,12 @@
                         <h1>Purchase Orders</h1>
                         <p class="muted">Add POs manually or upload a PO PDF. AI extracts details (same flow as invoices).</p>
                     </div>
-                    <button id="refreshPosButton" class="button button-quiet" type="button">Refresh</button>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <button id="refreshPosButton" class="button button-quiet" type="button">Refresh</button>
+                        <button id="resetDbButton" class="button button-quiet" type="button" style="color:#b42318; border-color:#f2c6c2; background:#fff8f7;" title="Truncate all tables and repopulate with demo purchase orders">Reset DB &amp; Seed 100 POs</button>
+                    </div>
                 </div>
+                <p id="resetDbStatus" class="muted" style="margin:-8px 0 12px 0;"></p>
 
                 <div class="panel-grid">
                     <div class="table-card panel">

@@ -23,7 +23,8 @@
       "backToRunsButton","runDetailContent","refreshVendorsButton","vendorsTableBody","refreshPosButton","posTableBody",
       "refreshAnalyticsButton","analyticsContent","toastContainer",
       "manualPoForm","poNumber","poVendorGstin","poVendorName","poTotalAmount","poCurrency","poIssueDate","poStatus","manualPoStatus",
-      "poUploadForm","poFile","poUploadButton","poUploadStatus","poExtractionResult"
+      "poUploadForm","poFile","poUploadButton","poUploadStatus","poExtractionResult",
+      "resetDbButton","resetDbStatus"
     ].forEach(id => els[id] = $(id));
   }
 
@@ -62,6 +63,7 @@
     els.backToRunsButton.addEventListener("click", () => navigate("runs"));
     if (els.manualPoForm) els.manualPoForm.addEventListener("submit", saveManualPo);
     if (els.poUploadForm) els.poUploadForm.addEventListener("submit", uploadPoPdf);
+    if (els.resetDbButton) els.resetDbButton.addEventListener("click", resetDatabaseAndSeed);
   }
 
   function restore() {
@@ -155,6 +157,7 @@
     els.userInitials.textContent = initials(state.user.name || state.user.email);
     els.roleBadge.textContent = state.user.role;
     els.breadcrumbRole.textContent = (state.user.role || "").replace("_", " ");
+    if (els.resetDbButton) els.resetDbButton.classList.toggle("hidden", state.user.role !== "ADMIN");
     buildNav();
     navigate("overview");
   }
@@ -627,6 +630,36 @@
       toast("PO upload failed", err.message, true);
     } finally {
       setLoading(els.poUploadButton, false, "Upload & extract PO");
+    }
+  }
+
+  async function resetDatabaseAndSeed() {
+    const ok = window.confirm(
+      "This will TRUNCATE all tables (runs, invoices, vendors, users, POs, etc.) and repopulate the database with only demo purchase orders.\n\n" +
+      "• 100 purchase orders will be created\n" +
+      "• Each PO will have 2-5 line items (mixed qty/price/tax)\n" +
+      "• Admin/AP/Vendor demo users will be recreated\n\n" +
+      "Continue?"
+    );
+    if (!ok) return;
+
+    if (els.resetDbStatus) els.resetDbStatus.textContent = "Resetting database and seeding 100 purchase orders...";
+    setLoading(els.resetDbButton, true, "Resetting...");
+    try {
+      const res = await api("/api/admin/reset-database", { method: "POST" });
+      const msg = `Done. Created ${res.purchaseOrdersCreated} POs with ${res.poLineItemsCreated} line items (vendors: ${res.vendorsReseeded}, users: ${res.usersReseeded}).`;
+      if (els.resetDbStatus) els.resetDbStatus.textContent = msg;
+      toast("Database reset", msg);
+      // Clear stale local state; server-side data was wiped/reseeded.
+      state.runs = [];
+      state.vendors = [];
+      state.pos = [];
+      await loadPos(false);
+    } catch (err) {
+      if (els.resetDbStatus) els.resetDbStatus.textContent = "Error: " + err.message;
+      toast("Reset failed", err.message, true);
+    } finally {
+      setLoading(els.resetDbButton, false, "Reset DB & Seed 100 POs");
     }
   }
 
