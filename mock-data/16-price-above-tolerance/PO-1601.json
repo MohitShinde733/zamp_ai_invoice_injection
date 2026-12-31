@@ -1,0 +1,40 @@
+{
+  "po_number": "PO-1601",
+  "vendor": {
+    "id": "VEND-006",
+    "legal_name": "Zeta Industrial Parts",
+    "gstin": "29AAACZ6666F1Z6",
+    "address": "88 Peenya Industrial Area, Bengaluru 560058",
+    "email": "billing@zetaindustrial.com",
+    "contact_phone": "080-40000006",
+    "bank": {
+      "name": "Zeta Industrial Parts",
+      "account": "123456789006",
+      "ifsc": "HDFC0006006"
+    }
+  },
+  "company": {
+    "name": "Acme Technologies Pvt Ltd",
+    "gstin": "29AABCA1234F1Z5",
+    "address": "12 MG Road, Bengaluru, Karnataka 560001"
+  },
+  "currency": "INR",
+  "status": "OPEN",
+  "issue_date": "2026-12-01",
+  "total_amount": 100000,
+  "amount_billed": 0,
+  "amount_remaining": 100000,
+  "line_items": [
+    {
+      "line_no": 1,
+      "description": "Industrial Bearings",
+      "quantity_ordered": 100,
+      "quantity_received": 100,
+      "unit_price": 847.46,
+      "tax_rate": 18,
+      "tax_amount": 15254,
+      "line_amount": 84746,
+      "uom": "PCS"
+    }
+  ]
+}

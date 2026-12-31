@@ -1,0 +1,40 @@
+{
+  "po_number": "PO-3002",
+  "vendor": {
+    "id": "VEND-007",
+    "legal_name": "Eta Facility Services",
+    "gstin": "29AAACE7777G1Z7",
+    "address": "Koramangala, Bengaluru 560034",
+    "email": "accounts@etafacility.com",
+    "contact_phone": "080-40000007",
+    "bank": {
+      "name": "Eta Facility Services",
+      "account": "123456789007",
+      "ifsc": "ICIC0007007"
+    }
+  },
+  "company": {
+    "name": "Acme Technologies Pvt Ltd",
+    "gstin": "29AABCA1234F1Z5",
+    "address": "12 MG Road, Bengaluru, Karnataka 560001"
+  },
+  "currency": "INR",
+  "status": "OPEN",
+  "issue_date": "2026-12-01",
+  "total_amount": 35400,
+  "amount_billed": 0,
+  "amount_remaining": 35400,
+  "line_items": [
+    {
+      "line_no": 1,
+      "description": "Security Services - December",
+      "quantity_ordered": 1,
+      "quantity_received": 1,
+      "unit_price": 30000,
+      "tax_rate": 18,
+      "tax_amount": 5400,
+      "line_amount": 30000,
+      "uom": "MONTH"
+    }
+  ]
+}

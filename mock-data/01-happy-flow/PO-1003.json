@@ -1,0 +1,40 @@
+{
+  "po_number": "PO-1003",
+  "vendor": {
+    "id": "VEND-003",
+    "legal_name": "Gamma IT Services",
+    "gstin": "29AAACG3333C1Z3",
+    "address": "Electronic City Phase 1, Bengaluru 560100",
+    "email": "finance@gammait.com",
+    "contact_phone": "080-40000003",
+    "bank": {
+      "name": "Gamma IT Services",
+      "account": "123456789003",
+      "ifsc": "SBIN0003003"
+    }
+  },
+  "company": {
+    "name": "Acme Technologies Pvt Ltd",
+    "gstin": "29AABCA1234F1Z5",
+    "address": "12 MG Road, Bengaluru, Karnataka 560001"
+  },
+  "currency": "INR",
+  "status": "OPEN",
+  "issue_date": "2026-11-01",
+  "total_amount": 177000,
+  "amount_billed": 0,
+  "amount_remaining": 177000,
+  "line_items": [
+    {
+      "line_no": 1,
+      "description": "IT Support Services",
+      "quantity_ordered": 1,
+      "quantity_received": 1,
+      "unit_price": 150000,
+      "tax_rate": 18,
+      "tax_amount": 27000,
+      "line_amount": 150000,
+      "uom": "MONTH"
+    }
+  ]
+}

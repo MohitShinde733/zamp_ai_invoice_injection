@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Invoice processing control plane">
+    <title>Zamp Invoice Control Plane</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<main id="loginView" class="login-shell">
+    <section class="login-story">
+        <a class="brand brand-large" href="/">
+            <span class="brand-mark" aria-hidden="true">ZI</span>
+            <span>Zamp Invoices</span>
+        </a>
+        <div class="story-copy">
+            <p class="eyebrow">INVOICE PROCESSING SYSTEM</p>
+            <h1>Every invoice.<br>Clear decision.</h1>
+            <p class="story-lead">Upload vendor invoices, extract messy PDF data, match POs, run checks, and produce an auditable Approve / Hold / Review / Reject decision.</p>
+            <div class="architecture-strip" aria-label="Invoice flow">
+                <div><span>01</span><strong>Ingest</strong><small>PDF upload</small></div>
+                <i></i>
+                <div><span>02</span><strong>Validate</strong><small>Rules + AI</small></div>
+                <i></i>
+                <div><span>03</span><strong>Decide</strong><small>Audit trail</small></div>
+            </div>
+        </div>
+        <p class="story-footer">Zamp AI Project · Spring Boot + Spring AI</p>
+    </section>
+
+    <section class="login-panel">
+        <form id="loginForm" class="login-card">
+            <div>
+                <p class="eyebrow">CONTROL PLANE ACCESS</p>
+                <h2>Welcome back</h2>
+                <p class="muted">Sign in with your account.</p>
+            </div>
+
+            <label class="field">
+                <span>Email</span>
+                <input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="admin@acme.com" required>
+            </label>
+
+            <label class="field">
+                <span>Password</span>
+                <span class="password-wrap">
+                    <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+                    <button id="togglePassword" class="text-button" type="button">Show</button>
+                </span>
+            </label>
+
+            <p id="loginError" class="form-error hidden"></p>
+            <div class="auth-actions">
+            <button id="loginButton" class="button button-primary auth-action" type="submit">
+                <span>Sign in</span><span aria-hidden="true">→</span>
+            </button>
+            <button type="button" id="showSignupButton" class="button button-quiet auth-action">Create vendor account <span aria-hidden="true">→</span></button>
+            </div>
+
+            <div class="demo-access">
+                <span>Demo shortcuts</span>
+                <div>
+                    <button type="button" class="chip demo-login" data-email="admin@acme.com" data-password="Admin@123">Admin</button>
+                    <button type="button" class="chip demo-login" data-email="ap@acme.com" data-password="Ap@12345">AP Employee</button>
+                    <button type="button" class="chip demo-login" data-email="vendor@alphasupplies.com" data-password="Vendor@123">Vendor</button>
+                </div>
+            </div>
+        </form>
+
+        <form id="signupForm" class="login-card hidden" novalidate>
+            <div>
+                <p class="eyebrow">VENDOR SIGNUP</p>
+                <h2>Create vendor account</h2>
+                <p class="muted">Submit your details for admin approval. Your password is not shown to admin.</p>
+            </div>
+
+            <label class="field"><span>Contact person name</span><input id="signupName" type="text" required placeholder="Your name"></label>
+            <label class="field"><span>Work email</span><input id="signupEmail" type="email" required placeholder="you@vendor.com"></label>
+            <label class="field"><span>Password</span><input id="signupPassword" type="password" required placeholder="Create password"></label>
+            <label class="field"><span>Vendor legal name</span><input id="signupVendorLegalName" type="text" required placeholder="Company legal name"></label>
+            <label class="field"><span>GSTIN</span><input id="signupVendorGstin" type="text" placeholder="15-char GSTIN"></label>
+            <label class="field"><span>Company email domain</span><input id="signupVendorDomain" type="text" placeholder="vendor.com"></label>
+            <label class="field"><span>Contact phone</span><input id="signupVendorPhone" type="text" placeholder="+91..."></label>
+
+            <p id="signupError" class="form-error hidden"></p>
+            <p id="signupSuccess" class="muted hidden" style="color:#2f7a4f;"></p>
+            <button id="signupButton" class="button button-primary button-wide" type="submit">
+                <span>Submit for approval</span><span aria-hidden="true">→</span>
+            </button>
+            <p class="muted small-note signup-back-row"><button type="button" id="showLoginButton" class="text-button signup-back-button">Back to sign in</button></p>
+        </form>
+    </section>
+</main>
+
+<div id="dashboardView" class="app-shell hidden">
+    <aside class="sidebar">
+        <a class="brand" href="#overview">
+            <span class="brand-mark" aria-hidden="true">ZI</span>
+            <span>Zamp Invoices</span>
+        </a>
+        <nav id="mainNavigation" class="navigation" aria-label="Main navigation"></nav>
+        <div class="sidebar-user">
+            <div id="userInitials" class="avatar">AD</div>
+            <div>
+                <strong id="sidebarUsername">admin</strong>
+                <span id="sidebarRole">Admin</span>
+            </div>
+            <button id="logoutButton" class="icon-button" type="button" title="Sign out" aria-label="Sign out">↗</button>
+        </div>
+    </aside>
+
+    <div class="workspace">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">INVOICE CONTROL / <span id="breadcrumbRole">ADMIN</span></p>
+                <h2 id="pageTitle">Overview</h2>
+            </div>
+            <div class="topbar-meta">
+                <span class="live-indicator"><i></i> API connected</span>
+                <span id="roleBadge" class="role-badge">ADMIN</span>
+            </div>
+        </header>
+
+        <div id="pageContent" class="page-content">
+            <section id="overviewSection" class="page-section"></section>
+
+            <section id="uploadSection" class="page-section hidden">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">INVOICE INTAKE</p>
+                        <h1>Upload invoice</h1>
+                        <p class="muted">Upload one or more PDF invoices. The system will extract, validate, match PO, and produce a decision.</p>
+                    </div>
+                </div>
+                <div class="panel-grid">
+                    <div class="table-card panel">
+                        <h3>Upload PDF</h3>
+                        <form id="uploadForm" class="stack">
+                            <label class="field">
+                                <span>Invoice PDF(s)</span>
+                                <input id="invoiceFile" type="file" accept="application/pdf,.pdf" multiple required>
+                            </label>
+                            <button id="uploadButton" class="button button-primary" type="submit">Upload & process</button>
+                            <p id="uploadStatus" class="muted"></p>
+                        </form>
+                    </div>
+                    <div class="table-card panel">
+                        <h3>How it works</h3>
+                        <ul class="plain-list">
+                            <li><strong>Extract</strong> — PDF text or OCR for scanned invoices.</li>
+                            <li><strong>Validate</strong> — fields, arithmetic, GST, vendor, PO, duplicates.</li>
+                            <li><strong>Decide</strong> — Approve / Hold / Review / Reject with full trace.</li>
+                        </ul>
+                        <p class="muted small-note">Confidence threshold: 80%. Amount tolerance: within 2% or ₹1000 (whichever is higher).</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="runsSection" class="page-section hidden">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">PROCESSING HISTORY</p>
+                        <h1>Invoice runs</h1>
+                        <p class="muted">All processed invoices with outcome and trace.</p>
+                    </div>
+                    <button id="refreshRunsButton" class="button button-quiet" type="button">Refresh</button>
+                </div>
+                <div class="table-card">
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Run</th><th>Status</th><th>Outcome</th><th>Confidence</th><th>Created</th><th class="align-right">Action</th></tr></thead>
+                            <tbody id="runsTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="runsEmpty" class="empty-state hidden"><strong>No runs yet</strong><span>Upload an invoice to start.</span></div>
+                </div>
+            </section>
+
+            <section id="runDetailSection" class="page-section hidden">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">RUN DETAIL</p>
+                        <h1>Decision trace</h1>
+                        <p class="muted">Extraction, checks, and final decision for the selected run.</p>
+                    </div>
+                    <button id="backToRunsButton" class="button button-quiet" type="button">← Back to runs</button>
+                </div>
+                <div id="runDetailContent"></div>
+            </section>
+
+            <section id="vendorsSection" class="page-section hidden">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">VENDOR MASTER</p>
+                        <h1>Vendors</h1>
+                        <p class="muted">Admin-managed vendors used for matching and fraud checks.</p>
+                    </div>
+                    <button id="refreshVendorsButton" class="button button-quiet" type="button">Refresh</button>
+                </div>
+                <div class="table-card">
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Vendor</th><th>GSTIN</th><th>Status</th><th>Contact</th><th class="align-right">Actions</th></tr></thead>
+                            <tbody id="vendorsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="posSection" class="page-section hidden">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">PROCUREMENT</p>
+                        <h1>Purchase Orders</h1>
+                        <p class="muted">Add POs manually or upload a PO PDF. AI extracts details (same flow as invoices).</p>
+                    </div>
+                    <button id="refreshPosButton" class="button button-quiet" type="button">Refresh</button>
+                </div>
+
+                <div class="panel-grid">
+                    <div class="table-card panel">
+                        <h3>Add PO manually</h3>
+                        <form id="manualPoForm" class="stack">
+                            <label class="field"><span>PO Number</span><input id="poNumber" required placeholder="PO-1001"></label>
+                            <label class="field"><span>Vendor GSTIN (or match by name later)</span><input id="poVendorGstin" placeholder="29AAACA1111A1Z1"></label>
+                            <label class="field"><span>Vendor Name</span><input id="poVendorName" placeholder="Alpha Supplies Pvt Ltd"></label>
+                            <label class="field"><span>Total Amount</span><input id="poTotalAmount" type="number" step="0.01" required placeholder="100000"></label>
+                            <label class="field"><span>Currency</span><input id="poCurrency" value="INR"></label>
+                            <label class="field"><span>Issue Date</span><input id="poIssueDate" type="date"></label>
+                            <label class="field"><span>Status</span>
+                                <select id="poStatus"><option value="OPEN">OPEN</option><option value="CLOSED">CLOSED</option><option value="CANCELLED">CANCELLED</option></select>
+                            </label>
+                            <button class="button button-primary" type="submit">Save PO</button>
+                            <p id="manualPoStatus" class="muted"></p>
+                        </form>
+                    </div>
+
+                    <div class="table-card panel">
+                        <h3>Upload PO PDF</h3>
+                        <form id="poUploadForm" class="stack">
+                            <label class="field"><span>PO PDF</span><input id="poFile" type="file" accept="application/pdf,.pdf" required></label>
+                            <button id="poUploadButton" class="button button-primary" type="submit">Upload & extract PO</button>
+                            <p id="poUploadStatus" class="muted"></p>
+                        </form>
+                        <div id="poExtractionResult" style="margin-top:12px;"></div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>PO Number</th><th>Vendor</th><th>Total</th><th>Remaining</th><th>Status</th><th>Invoices</th></tr></thead>
+                            <tbody id="posTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="poInvoicesResult" style="margin-top:12px;"></div>
+                </div>
+            </section>
+
+            <section id="analyticsSection" class="page-section hidden">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">INSIGHTS</p>
+                        <h1>Analytics</h1>
+                        <p class="muted">Processing outcomes and operational metrics.</p>
+                    </div>
+                    <button id="refreshAnalyticsButton" class="button button-quiet" type="button">Refresh</button>
+                </div>
+                <div id="analyticsContent" class="stats-grid"></div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

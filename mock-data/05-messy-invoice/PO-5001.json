@@ -1,0 +1,40 @@
+{
+  "po_number": "PO-5001",
+  "vendor": {
+    "id": "VEND-001",
+    "legal_name": "Alpha Supplies Pvt Ltd",
+    "gstin": "29AAACA1111A1Z1",
+    "address": "Plot 21, Peenya, Bengaluru 560058",
+    "email": "billing@alphasupplies.com",
+    "contact_phone": "080-40000001",
+    "bank": {
+      "name": "Alpha Supplies Pvt Ltd",
+      "account": "123456789001",
+      "ifsc": "HDFC0001001"
+    }
+  },
+  "company": {
+    "name": "Acme Technologies Pvt Ltd",
+    "gstin": "29AABCA1234F1Z5",
+    "address": "12 MG Road, Bengaluru, Karnataka 560001"
+  },
+  "currency": "INR",
+  "status": "OPEN",
+  "issue_date": "2026-11-20",
+  "total_amount": 28320,
+  "amount_billed": 0,
+  "amount_remaining": 28320,
+  "line_items": [
+    {
+      "line_no": 1,
+      "description": "Printer Cartridge Pack",
+      "quantity_ordered": 20,
+      "quantity_received": 20,
+      "unit_price": 1200,
+      "tax_rate": 18,
+      "tax_amount": 4320,
+      "line_amount": 24000,
+      "uom": "BOX"
+    }
+  ]
+}

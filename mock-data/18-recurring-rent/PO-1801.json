@@ -1,0 +1,40 @@
+{
+  "po_number": "PO-1801",
+  "vendor": {
+    "id": "VEND-005",
+    "legal_name": "Epsilon Stationery Mart",
+    "gstin": "29AAACE5555E1Z5",
+    "address": "22 Jayanagar, Bengaluru 560041",
+    "email": "sales@epsilonstationery.com",
+    "contact_phone": "080-40000005",
+    "bank": {
+      "name": "Epsilon Stationery Mart",
+      "account": "123456789005",
+      "ifsc": "AXIS0005005"
+    }
+  },
+  "company": {
+    "name": "Acme Technologies Pvt Ltd",
+    "gstin": "29AABCA1234F1Z5",
+    "address": "12 MG Road, Bengaluru, Karnataka 560001"
+  },
+  "currency": "INR",
+  "status": "OPEN",
+  "issue_date": "2026-12-01",
+  "total_amount": 240000,
+  "amount_billed": 0,
+  "amount_remaining": 240000,
+  "line_items": [
+    {
+      "line_no": 1,
+      "description": "Office Rent Monthly",
+      "quantity_ordered": 12,
+      "quantity_received": 0,
+      "unit_price": 16949.15,
+      "tax_rate": 18,
+      "tax_amount": 36610.2,
+      "line_amount": 203390,
+      "uom": "MONTH"
+    }
+  ]
+}

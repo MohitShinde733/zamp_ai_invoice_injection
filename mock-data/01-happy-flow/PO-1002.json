@@ -1,0 +1,40 @@
+{
+  "po_number": "PO-1002",
+  "vendor": {
+    "id": "VEND-002",
+    "legal_name": "Beta Office Solutions",
+    "gstin": "29AAACB2222B1Z2",
+    "address": "44 Residency Road, Bengaluru 560025",
+    "email": "accounts@betaoffice.com",
+    "contact_phone": "080-40000002",
+    "bank": {
+      "name": "Beta Office Solutions",
+      "account": "123456789002",
+      "ifsc": "ICIC0002002"
+    }
+  },
+  "company": {
+    "name": "Acme Technologies Pvt Ltd",
+    "gstin": "29AABCA1234F1Z5",
+    "address": "12 MG Road, Bengaluru, Karnataka 560001"
+  },
+  "currency": "INR",
+  "status": "OPEN",
+  "issue_date": "2026-11-01",
+  "total_amount": 94400,
+  "amount_billed": 0,
+  "amount_remaining": 94400,
+  "line_items": [
+    {
+      "line_no": 1,
+      "description": "Office Chairs",
+      "quantity_ordered": 10,
+      "quantity_received": 10,
+      "unit_price": 8000,
+      "tax_rate": 18,
+      "tax_amount": 14400,
+      "line_amount": 80000,
+      "uom": "PCS"
+    }
+  ]
+}

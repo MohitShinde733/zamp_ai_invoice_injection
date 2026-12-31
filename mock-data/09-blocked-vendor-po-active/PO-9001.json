@@ -1,0 +1,40 @@
+{
+  "po_number": "PO-9001",
+  "vendor": {
+    "id": "VEND-008",
+    "legal_name": "Theta Maintenance Co",
+    "gstin": "29AAACT8888H1Z8",
+    "address": "7 Koramangala, Bengaluru 560034",
+    "email": "billing@thetamaintenance.com",
+    "contact_phone": "080-40000008",
+    "bank": {
+      "name": "Theta Maintenance Co",
+      "account": "123456789008",
+      "ifsc": "HDFC0008008"
+    }
+  },
+  "company": {
+    "name": "Acme Technologies Pvt Ltd",
+    "gstin": "29AABCA1234F1Z5",
+    "address": "12 MG Road, Bengaluru, Karnataka 560001"
+  },
+  "currency": "INR",
+  "status": "OPEN",
+  "issue_date": "2026-12-01",
+  "total_amount": 118000,
+  "amount_billed": 0,
+  "amount_remaining": 118000,
+  "line_items": [
+    {
+      "line_no": 1,
+      "description": "Maintenance Services",
+      "quantity_ordered": 1,
+      "quantity_received": 1,
+      "unit_price": 100000,
+      "tax_rate": 18,
+      "tax_amount": 18000,
+      "line_amount": 100000,
+      "uom": "LOT"
+    }
+  ]
+}
