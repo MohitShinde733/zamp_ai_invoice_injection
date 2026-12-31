@@ -1,0 +1,15 @@
+.git
+.env
+*.env.local
+.env.development.local
+backend/target
+backend/data
+data
+mock-data
+ocr-service
+policy
+user_read_only_context
+v0_memories
+*.log
+.idea
+.vscode
