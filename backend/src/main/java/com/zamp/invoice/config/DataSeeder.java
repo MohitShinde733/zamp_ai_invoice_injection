@@ -1,14 +1,14 @@
 package com.zamp.invoice.config;
 
-import com.zamp.invoice.auth.User;
-import com.zamp.invoice.auth.UserRepository;
-import com.zamp.invoice.common.Role;
-import com.zamp.invoice.po.PurchaseOrder;
-import com.zamp.invoice.po.PurchaseOrderRepository;
-import com.zamp.invoice.vendor.Vendor;
-import com.zamp.invoice.vendor.VendorBankAccount;
-import com.zamp.invoice.vendor.VendorBankAccountRepository;
-import com.zamp.invoice.vendor.VendorRepository;
+import com.zamp.invoice.entity.User;
+import com.zamp.invoice.repository.UserRepository;
+import com.zamp.invoice.model.Role;
+import com.zamp.invoice.entity.PurchaseOrder;
+import com.zamp.invoice.repository.PurchaseOrderRepository;
+import com.zamp.invoice.entity.Vendor;
+import com.zamp.invoice.entity.VendorBankAccount;
+import com.zamp.invoice.repository.VendorBankAccountRepository;
+import com.zamp.invoice.repository.VendorRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

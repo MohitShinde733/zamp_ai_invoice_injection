@@ -1,6 +1,6 @@
 package com.zamp.invoice.config;
 
-import com.zamp.invoice.auth.User;
+import com.zamp.invoice.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

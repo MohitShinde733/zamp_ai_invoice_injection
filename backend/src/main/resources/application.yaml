@@ -6,8 +6,8 @@ spring:
     name: invoice-backend
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/invoice_db}
-    username: ${DATABASE_USERNAME:lekhanashinde}
-    password: ${DATABASE_PASSWORD:}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
   jpa:
     hibernate:
       ddl-auto: validate

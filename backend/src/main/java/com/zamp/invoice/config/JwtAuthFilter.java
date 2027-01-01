@@ -1,6 +1,6 @@
 package com.zamp.invoice.config;
 
-import com.zamp.invoice.auth.UserRepository;
+import com.zamp.invoice.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
