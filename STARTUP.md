@@ -1,30 +1,33 @@
 # Startup Guide
 
-This project has two ways to run:
-- **Option A (recommended / Docker):** runs Postgres + MinIO + PaddleOCR service + backend together.
-- **Option B (local dev):** runs Postgres in Docker and backend with Maven on your machine.
+This project can be run in two ways:
+
+- **Option A (recommended): Docker Compose** — runs Postgres + OCR service + backend together.
+- **Option B: Local dev** — run Postgres/OCR in Docker and run backend with Maven.
 
 ---
 
 ## Prerequisites
 
-### For Docker (Option A)
+### Option A (Docker)
 - Docker Desktop (running)
 - Docker Compose (`docker compose`)
 
 Check:
+
 ```bash
 docker --version
 docker compose version
 ```
 
-### For local dev (Option B)
+### Option B (local dev)
 - Java 21
 - Maven
-- Docker Desktop (for Postgres)
-- Tesseract OCR (fallback OCR; also useful for local debugging)
+- Docker Desktop (for Postgres/OCR)
+- Tesseract OCR (optional fallback for local debugging)
 
 Check:
+
 ```bash
 java -version
 mvn -version
@@ -34,110 +37,104 @@ tesseract --version
 
 ---
 
-## Option A — Run everything with Docker (recommended)
+## Option A — Run with Docker Compose (recommended)
 
-From project root:
+From the project root:
 
 ```bash
-cd /Users/lekhanashinde/Documents/Zamp_Ai_Project
+# 1) (recommended) set your OpenRouter key
+# Either export it:
+export OPENROUTER_API_KEY="sk-or-v1-<your-real-key>"
 
-# optional but recommended for AI extraction
-export OPENROUTER_API_KEY="your-openrouter-key"
+# Or create a .env file in the project root:
+# OPENROUTER_API_KEY=sk-or-v1-<your-real-key>
 
+# 2) Start services
 docker compose up --build
 ```
 
-This starts:
+Services started:
 - `zamp-postgres` (Postgres + pgvector) on `5432`
-- `zamp-ocr-service` (OCR API, RapidOCR-ONNX / PaddleOCR models) on `8001`
-- `zamp-backend` (Spring Boot app + frontend) on `8080`
-
-Storage defaults to **local** in Docker (`/app/data/storage`, persisted in a Docker volume).  
-To use S3/MinIO instead, set `STORAGE_MODE=s3` and provide `S3_ENDPOINT/S3_ACCESS_KEY/S3_SECRET_KEY/S3_BUCKET`.
-
-Wait until backend logs show:
-- `Started InvoiceApplication`
+- `zamp-ocr-service` (RapidOCR-ONNX OCR API) on `8001`
+- `zamp-backend` (Spring Boot app + UI) on `8080`
 
 Open:
 - App/UI: http://localhost:8080
-- Health: http://localhost:8080/actuator/health
+- Backend health: http://localhost:8080/actuator/health
 - OCR health: http://localhost:8001/health
 
-### Stop Docker stack
+### Stop
+
 ```bash
-cd /Users/lekhanashinde/Documents/Zamp_Ai_Project
 docker compose down
 ```
 
-To also remove volumes (DB/storage data):
+Remove volumes too (deletes DB/storage data):
+
 ```bash
 docker compose down -v
+```
+
+### If you see container-name conflicts
+
+If Docker says a container name like `/zamp-ocr-service` already exists:
+
+```bash
+docker rm -f zamp-ocr-service zamp-postgres zamp-backend
+docker compose up --build
 ```
 
 ---
 
 ## Option B — Local dev (Maven backend)
 
-### 1) Start Postgres
+### 1) Start dependencies
+
 ```bash
-cd /Users/lekhanashinde/Documents/Zamp_Ai_Project
-docker compose up -d postgres
+docker compose up -d postgres ocr-service
 docker ps
 ```
 
-Expected container:
-- `zamp-postgres` on port `5432`
+### 2) Run backend (Spring Boot)
 
-> MinIO is optional in local mode because storage defaults to local (`./data/storage`).
+`backend/src/main/resources/application.yaml` has local defaults that may not match Docker Postgres, so set env vars explicitly:
 
-### 2) (Optional) Start OCR service locally
-If you want the OCR service in local dev, run it (Docker):
 ```bash
-cd /Users/lekhanashinde/Documents/Zamp_Ai_Project
-docker compose up -d --build ocr-service
-curl http://localhost:8001/health
+export DATABASE_URL="jdbc:postgresql://localhost:5432/invoice_db"
+export DATABASE_USERNAME="postgres"
+export DATABASE_PASSWORD="postgres"
+export OCR_SERVICE_URL="http://localhost:8001"
+export OPENROUTER_API_KEY="sk-or-v1-<your-real-key>"
+
+mvn -f backend/pom.xml spring-boot:run
 ```
 
-If you do **not** run the OCR service locally, either:
-- let it fall back to Tesseract automatically (default engine is `paddle`; if service is unavailable, backend falls back to Tesseract), or
-- force Tesseract:
+If you keep the key in `.env`, you can load it first:
+
 ```bash
-export OCR_ENGINE=tesseract
+set -a; source .env; set +a
 ```
 
-### 3) Configure env (optional)
+The app will start on http://localhost:8080.
+
+### 3) (Mac/Tesseract fallback) if you need Tesseract locally
+
 ```bash
-export OPENROUTER_API_KEY="your-openrouter-key"   # recommended for AI extraction
-# export OCR_ENGINE=paddle                          # default
-# export OCR_SERVICE_URL=http://localhost:8001      # default
-# export STORAGE_MODE=local                         # default for local dev
-```
-
-Backend config file: `backend/src/main/resources/application.yaml`
-
-Important defaults:
-- DB: `jdbc:postgresql://localhost:5432/invoice_db` (user `postgres`, password `postgres`)
-- Storage: local (`./data/storage`)
-- OCR: `paddle` with fallback to Tesseract
-
-### 4) Start backend (Mac command — includes Tesseract/JNA path)
-```bash
-cd /Users/lekhanashinde/Documents/Zamp_Ai_Project/backend
+cd backend
 TESSDATA_PREFIX=/opt/homebrew/share/tessdata \
 MAVEN_OPTS="-Djna.library.path=/opt/homebrew/lib" \
 mvn -Dspring-boot.run.jvmArguments="-Djna.library.path=/opt/homebrew/lib" -DskipTests spring-boot:run
 ```
 
-Wait for:
-- `Started InvoiceApplication`
-- App on `http://localhost:8080`
+To force Tesseract instead of Paddle OCR:
 
-### 5) Open frontend
-- http://localhost:8080
+```bash
+export OCR_ENGINE=tesseract
+```
 
 ---
 
-## Demo Login Credentials
+## Demo login credentials
 
 - **Admin:** `admin@acme.com` / `Admin@123`
 - **AP Employee:** `ap@acme.com` / `Ap@12345`
@@ -145,7 +142,7 @@ Wait for:
 
 ---
 
-## Quick Test Flow
+## Quick test flow
 
 1. Login as Admin/AP.
 2. Upload one or more invoice PDFs from `mock-data/`.
@@ -155,46 +152,44 @@ Wait for:
 
 ---
 
-## Useful Commands
+## Useful commands
 
 ### Health checks
+
 ```bash
 curl http://localhost:8080/actuator/health
 curl http://localhost:8001/health
 ```
 
 ### Kill app on port 8080
+
 ```bash
 lsof -ti:8080 | xargs kill -9
 ```
 
 ### View running containers
+
 ```bash
 docker ps
 ```
 
-### Stop only Postgres
-```bash
-cd /Users/lekhanashinde/Documents/Zamp_Ai_Project
-docker compose stop postgres
-```
+### Reset DB details (keep POs and vendor bank details)
 
-### Reset invoice/processing data (keep POs, set OPEN)
 ```bash
-PGPASSWORD=postgres psql -U postgres -d invoice_db -h localhost <<'SQL'
+docker exec -i zamp-postgres psql -U postgres -d invoice_db -v ON_ERROR_STOP=1 <<'SQL'
 BEGIN;
-TRUNCATE TABLE
-  review_actions,
-  decisions,
-  check_results,
-  run_stage_logs,
-  extracted_invoice_lines,
-  extracted_invoices,
-  invoice_runs,
-  invoice_files,
-  credit_notes,
-  vendor_change_requests
-RESTART IDENTITY CASCADE;
+DELETE FROM review_actions;
+DELETE FROM decisions;
+DELETE FROM check_results;
+DELETE FROM run_stage_logs;
+DELETE FROM extracted_invoice_lines;
+DELETE FROM extracted_invoices;
+DELETE FROM invoice_runs;
+DELETE FROM invoice_files;
+DELETE FROM credit_notes;
+DELETE FROM policy_chunks;
+DELETE FROM policy_documents;
+DELETE FROM vendor_change_requests;
 
 UPDATE purchase_orders
 SET status = 'OPEN',
@@ -207,30 +202,35 @@ SQL
 
 ---
 
-## Common Issues
+## Common issues
 
-### 403 in Postman / API calls
-- Use `Authorization: Bearer <token>` (paste raw token only in Postman Bearer Token field).
-- Confirm token by logging in again: `POST /api/auth/login`.
+### `AI_EXTRACTION_FALLBACK` / AI extraction failed
+- Cause: missing/invalid `OPENROUTER_API_KEY` (or OpenRouter auth failure).
+- Fix: set a real key in `.env` or shell env and restart backend.
+- Docker: `docker compose up -d --build backend`
+- Local: export `OPENROUTER_API_KEY` before `mvn spring-boot:run`.
 
-### OCR not extracting (scanned PDF)
-- **Docker mode:** ensure `zamp-ocr-service` is healthy (`curl http://localhost:8001/health`).
-- **Local mode:** start OCR service or set `OCR_ENGINE=tesseract`.
-- For Tesseract fallback on Mac, start backend with the Step B4 command (includes JNA/Tessdata path).
-- Verify Tesseract:
-```bash
-tesseract --version
-```
+### `Connection to localhost:5432 refused`
+- Postgres is not running or DB env vars are wrong.
+- Fix: `docker compose up -d postgres` and ensure `DATABASE_USERNAME=postgres` / `DATABASE_PASSWORD=postgres`.
+
+### `The server requested SCRAM-based authentication, but no password was provided`
+- DB password env var was not passed.
+- Fix: export `DATABASE_PASSWORD=postgres` (and username/url) before running Maven.
+
+### OCR not extracting scanned PDF
+- Ensure OCR service is healthy: `curl http://localhost:8001/health`.
+- If running locally without OCR service, set `OCR_ENGINE=tesseract` and ensure Tesseract is installed.
 
 ### Port 8080 already in use
+
 ```bash
 lsof -ti:8080 | xargs kill -9
 ```
 
-### DB connection error
-- Ensure Postgres is running: `docker ps`
-- Confirm creds match `backend/src/main/resources/application.yaml` (or env vars).
+### Docker container name conflict
 
-### OCR container is slow / first build takes long
-- First Docker build downloads Python packages and bakes OCR models (expected).
-- Runtime model downloads are avoided because models are baked in the OCR image.
+```bash
+docker rm -f zamp-ocr-service zamp-postgres zamp-backend
+docker compose up --build
+```
